@@ -1,0 +1,2937 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ULKA TV Player - Perfect Alignment</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.compiled.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .screen-wrapper {
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1920px;
+            height: 100%;
+            max-height: 1080px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(145deg, #0a0a0a 0%, #000000 100%);
+            color: #fff;
+            display: flex;
+            padding: 25px;
+            box-sizing: border-box;
+            gap: 20px;
+        }
+
+        .left-panel {
+            display: flex;
+            gap: 15px;
+            height: 100%;
+            width: 620px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-column {
+            display: flex;
+            flex-direction: column;
+            background-color: #111111;
+            gap: 8px;
+            height: 100%;
+            border-radius: 12px;
+            border: 1px solid #2a2a2a;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .categories-column {
+            width: 180px;
+        }
+
+        .languages-column {
+            width: 180px;
+        }
+
+        .channels-column {
+            width: 250px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FFFAE0 0%, #f5e6b8 100%);
+            color: #1a1a1a;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            border-radius: 8px 8px 0 0;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            border-bottom: 2px solid #ffd700;
+            box-shadow: 0 2px 10px rgba(255,215,0,0.2);
+        }
+
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 8px;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            padding: 14px 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            flex-shrink: 0;
+            background-color: #1a1a1a;
+            color: #cccccc;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item.focused {
+            border: 3px solid #ff3333;
+            color: #ffffff;
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255,51,51,0.5);
+        }
+
+        .sidebar-item.selected {
+            background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%);
+        }
+
+        .sidebar-item.selected.focused {
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            color: #ffffff;
+        }
+
+        .channel-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 5px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            background-color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+
+        .channel-item.focused {
+            border: 3px solid #ff3333;
+            background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255,51,51,0.4);
+        }
+
+        .channel-icon {
+            width: 200px;
+            height: 110px;
+            object-fit: contain;
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .channel-title {
+            font-size: 13px;
+            color: #ffffff;
+            margin-top: 8px;
+            text-align: center;
+            font-weight: bold;
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+            min-width: 0;
+        }
+        
+        .ad-header {
+            background: linear-gradient(135deg, #FFFAE0 0%, #f5e6b8 100%);
+            color: #1a1a1a;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            border: 2px solid #ffd700;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.2);
+        }
+
+        .player-wrapper {
+            flex: 1;
+            background: linear-gradient(145deg, #111111 0%, #000000 100%);
+            border-radius: 12px;
+            border: 3px solid #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            min-height: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .player-wrapper.focused {
+            border: 4px solid #00D1FF;
+            box-shadow: 0 0 30px rgba(0,209,255,0.3);
+        }
+
+        #video-player {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .placeholder-content {
+            text-align: center;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .placeholder-icon {
+            max-height: 200px;
+            max-width: 400px;
+            margin-bottom: 10px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+        }
+
+        .placeholder-title {
+            font-size: 28px;
+            color: #00D1FF;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0,209,255,0.5);
+            background: rgba(0,0,0,0.6);
+            padding: 10px 30px;
+            border-radius: 40px;
+            border: 2px solid #00D1FF;
+        }
+
+        .program-grid {
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+            height: 85px;
+        }
+
+        .program-item {
+            flex: 1;
+            background: linear-gradient(135deg, #00D1FF 0%, #0099cc 100%);
+            border-radius: 8px;
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(0,209,255,0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .marquee-container {
+            height: 50px;
+            background: linear-gradient(145deg, #111111 0%, #1a1a1a 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            border-radius: 8px;
+            border: 1px solid #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .marquee-text {
+            color: #FFFAE0;
+            font-size: 18px;
+            animation: marquee 25s linear infinite;
+            white-space: nowrap;
+            padding-left: 100%;
+            font-weight: 500;
+            text-shadow: 0 0 5px rgba(255,250,224,0.3);
+        }
+
+        .full-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            z-index: 9999;
+        }
+
+        #fullscreen-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0,0,0,0.9);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 10000;
+            border: 2px solid #00D1FF;
+            box-shadow: 0 0 20px rgba(0,209,255,0.3);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .loading {
+            color: #00D1FF;
+            font-size: 18px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .error-message {
+            color: #ff3333;
+            font-size: 16px;
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,51,51,0.1);
+            border-radius: 8px;
+            border: 1px solid #ff3333;
+        }
+
+        /* Channel count badge */
+        .header span {
+            background: #ff3333;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <div id="status">Initializing player...</div>
+
+    <script>
+        // Configuration
+        const API_HOST = "https://mware.ulka.tv";
+        const CHANNELS_ENDPOINT = "/apiv2/channels/list";
+        const PALLYCON_TOKEN_URL = API_HOST + "/apiv2/pallycon/TokenIssue";
+        const STREAM_SERVER = "https://mware.ulka.tv";
+
+        const LANGUAGES = [
+            { name: "Telugu", id: 3 }, { name: "Hindi", id: 1 }, { name: "English", id: 2 }, 
+            { name: "Tamil", id: 4 }, { name: "Kannada", id: 5 }, { name: "Malayalam", id: 6 },
+            { name: "Marathi", id: 7 }, { name: "Bengali", id: 8 }, { name: "Gujarati", id: 9 },
+            { name: "Punjabi", id: 10 }, { name: "Odia", id: 11 }, { name: "Assamese", id: 25 },
+            { name: "Bhojpuri", id: 26 }, { name: "Urdu", id: 27 }, { name: "SPORTS", id: 28 }
+        ];
+
+        const CATEGORIES = [
+            { name: "Entertainment", id: 3 }, { name: "News", id: 1 }, { name: "Movies", id: 4 },
+            { name: "Music", id: 5 }, { name: "Spiritual", id: 6 }, { name: "Sports", id: 7 },
+            { name: "Shopping", id: 8 }, { name: "LifeStyle", id: 9 }, { name: "Infotainment", id: 10 },
+            { name: "Comedy", id: 11 }, { name: "Kids", id: 12 }, { name: "Local Channels", id: 13 }
+        ];
+
+        // State variables
+        let allChannels = [];
+        let filteredChannels = [];
+        let activeSection = 'categories';
+        let focusedIdx = 0;
+        let selectedCat = 0;
+        let selectedLang = 0;
+        let playingUrl = '';
+        let currentDrmToken = '';
+        let isFullScreen = false;
+        let player = null;
+        let playerInitialized = false;
+
+        // DOM references
+        let appEl, statusEl;
+        let catRef, langRef, chanRef;
+
+        // API function
+        async function getPallyTokenFromNetwork(contentId) {
+            const token = localStorage.getItem('ulka_token');
+            const response = await fetch(PALLYCON_TOKEN_URL + '?contentId=' + contentId, {
+                method: 'GET',
+                headers: { auth: 'auth=' + token }
+            });
+            const data = await response.json();
+            return data;
+        }
+
+        function updateStatus(message, isError = false) {
+            if (statusEl) {
+                statusEl.textContent = message;
+                statusEl.style.color = isError ? '#ff3333' : '#ffffff';
+            }
+            console.log('Status:', message);
+        }
+
+        // Construct correct stream URL from encryption_url
+        function constructCorrectStreamUrl(channel) {
+            try {
+                if (channel && channel.encryption_url) {
+                    const folderName = channel.encryption_url.split('/')[0];
+                    const correctUrl = `${STREAM_SERVER}/${folderName}/${folderName}/manifest.mpd`;
+                    console.log('✅ Constructed correct URL:', correctUrl);
+                    return correctUrl;
+                }
+                if (channel && channel.title) {
+                    const folderName = channel.title
+                        .toUpperCase()
+                        .replace(/\s+/g, '_')
+                        .replace(/[^A-Z0-9_]/g, '');
+                    const fallbackUrl = `${STREAM_SERVER}/${folderName}/${folderName}/manifest.mpd`;
+                    console.log('⚠️ Using fallback URL:', fallbackUrl);
+                    return fallbackUrl;
+                }
+                return null;
+            } catch (error) {
+                console.error('Error constructing URL:', error);
+                return null;
+            }
+        }
+
+        // Initialize player
+        async function initPlayer() {
+            try {
+                shaka.polyfill.installAll();
+                if (!shaka.Player.isBrowserSupported()) {
+                    throw new Error("Browser not supported");
+                }
+                
+                const videoElement = document.getElementById('video-player');
+                if (!videoElement) {
+                    throw new Error('Video element not found - UI not ready');
+                }
+                
+                console.log('Found video element, attaching player...');
+                
+                const newPlayer = new shaka.Player();
+                await newPlayer.attach(videoElement);
+                
+                newPlayer.addEventListener('error', (event) => {
+                    const error = event.detail;
+                    console.error('Shaka Error:', error);
+                    
+                    if (error.code === 6001 || error.code === 1001) {
+                        if (error.data && error.data[0] && error.data[0].uri) {
+                            updateStatus(`Stream not found: ${error.data[0].uri}`, true);
+                        } else {
+                            updateStatus('Stream not found - Check URL', true);
+                        }
+                    } else if (error.code === 4032) {
+                        updateStatus('DRM Error - Check token', true);
+                    } else {
+                        updateStatus(`Playback error (${error.code})`, true);
+                    }
+                });
+                
+                playerInitialized = true;
+                updateStatus('Player ready');
+                return newPlayer;
+            } catch (error) {
+                console.error('Player init error:', error);
+                updateStatus('Player initialization failed', true);
+                return null;
+            }
+        }
+
+        // Load channel
+        async function loadChannel(channel) {
+            if (!channel) return;
+            
+            try {
+                updateStatus(`Loading: ${channel.title}`);
+                
+                const res = await getPallyTokenFromNetwork(channel.encryption_url);
+                if (!res || !res.response_object || !res.response_object[0]) {
+                    throw new Error('No DRM token received');
+                }
+                
+                const token = res.response_object[0].base64Token;
+                currentDrmToken = token;
+                
+                const streamUrl = constructCorrectStreamUrl(channel);
+                
+                if (!streamUrl) {
+                    throw new Error('Could not construct stream URL');
+                }
+                
+                console.log('Original stream_url from API:', channel.stream_url);
+                console.log('Using constructed URL:', streamUrl);
+                
+                playingUrl = streamUrl;
+                activeSection = 'player';
+                renderApp();
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                if (!player) {
+                    player = await initPlayer();
+                    if (!player) return;
+                }
+                
+                const videoElement = document.getElementById('video-player');
+                if (!videoElement) {
+                    throw new Error('Video element still not found after render');
+                }
+                
+                player.resetConfiguration();
+                
+                player.configure({
+                    drm: {
+                        servers: {
+                            'com.widevine.alpha': 'https://license-global.pallycon.com/ri/licenseManager.do'
+                        }
+                    },
+                    manifest: {
+                        retryParameters: {
+                            maxAttempts: 3,
+                            baseDelay: 1000,
+                            backoffFactor: 2,
+                            timeout: 30000
+                        }
+                    },
+                    streaming: {
+                        retryParameters: {
+                            maxAttempts: 3,
+                            baseDelay: 1000,
+                            backoffFactor: 2,
+                            timeout: 30000
+                        }
+                    }
+                });
+
+                if (player.getNetworkingEngine()) {
+                    player.getNetworkingEngine().clearAllRequestFilters();
+                    player.getNetworkingEngine().registerRequestFilter((type, request) => {
+                        if (type === shaka.net.NetworkingEngine.RequestType.LICENSE) {
+                            request.headers['pallycon-customdata-v2'] = token;
+                            console.log('License request with token');
+                        }
+                    });
+                }
+                
+                updateStatus('Buffering...');
+                await player.load(streamUrl);
+                updateStatus(`Playing: ${channel.title}`);
+                
+                videoElement.muted = false;
+                videoElement.volume = 1.0;
+                videoElement.play().catch(e => console.log('Play error:', e));
+                
+            } catch (err) {
+                console.error("Playback Error:", err);
+                updateStatus(`Playback failed: ${err.message || 'Unknown error'}`, true);
+            }
+        }
+
+        // Fetch channels
+        async function fetchChannels() {
+            const token = localStorage.getItem('ulka_token');
+            if (!token) return [];
+
+            try {
+                updateStatus('Fetching channels...');
+                const response = await axios.post(`${API_HOST}${CHANNELS_ENDPOINT}`, { auth: token });
+                if (response.data.status_code === 200) {
+                    const data = response.data.response_object;
+                    
+                    if (data.length > 0) {
+                        console.log('Sample channel data:', {
+                            title: data[0].title,
+                            encryption_url: data[0].encryption_url,
+                            stream_url: data[0].stream_url
+                        });
+                    }
+                    
+                    updateStatus(`Loaded ${data.length} channels`);
+                    return data;
+                }
+                return [];
+            } catch (err) { 
+                console.error("API Error:", err);
+                return [];
+            }
+        }
+
+        // Update filtered list
+        function updateFilteredList() {
+            if (!allChannels || allChannels.length === 0) return;
+            
+            const cId = CATEGORIES[selectedCat].id;
+            const lId = LANGUAGES[selectedLang].id;
+            
+            filteredChannels = allChannels.filter(ch => 
+                ch.subgenre_id === cId && ch.genre_id === lId
+            );
+            
+            console.log(`Filtered: ${filteredChannels.length} channels`);
+            
+            if (activeSection === 'channels') {
+                focusedIdx = 0;
+            }
+            
+            renderApp();
+        }
+
+        // Navigation helper
+        function loopIndex(idx, len) {
+            if (len === 0) return 0;
+            return (idx + len) % len;
+        }
+
+        // Handle key navigation
+        function handleKeyDown(e) {
+            if (e.key.startsWith('Arrow')) {
+                e.preventDefault();
+            }
+
+            if (isFullScreen) {
+                if (e.key === 'Escape' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    isFullScreen = false;
+                    renderApp();
+                    return;
+                }
+
+                if (filteredChannels.length > 0) {
+                    if (e.key === 'ArrowRight') {
+                        focusedIdx = loopIndex(focusedIdx + 1, filteredChannels.length);
+                        loadChannel(filteredChannels[focusedIdx]);
+                    } else if (e.key === 'ArrowLeft') {
+                        focusedIdx = loopIndex(focusedIdx - 1, filteredChannels.length);
+                        loadChannel(filteredChannels[focusedIdx]);
+                    }
+                }
+                return;
+            }
+
+            if (e.key === 'Escape' || e.key === 'Backspace') {
+                e.preventDefault();
+                if (activeSection === 'player') {
+                    activeSection = 'channels';
+                } else if (activeSection === 'channels') {
+                    activeSection = 'languages';
+                    focusedIdx = selectedLang;
+                } else if (activeSection === 'languages') {
+                    activeSection = 'categories';
+                    focusedIdx = selectedCat;
+                } else {
+                    if (confirm('Exit application?')) {
+                        window.close();
+                    }
+                }
+                renderApp();
+                scrollToFocused();
+                return;
+            }
+
+            const categoriesLen = CATEGORIES.length;
+            const languagesLen = LANGUAGES.length;
+            const channelsLen = filteredChannels.length;
+
+            if (activeSection === 'categories') {
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, categoriesLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, categoriesLen);
+                if (e.key === 'ArrowRight') { 
+                    activeSection = 'languages'; 
+                    focusedIdx = selectedLang; 
+                }
+                if (e.key === 'Enter') {
+                    selectedCat = focusedIdx;
+                    updateFilteredList();
+                }
+            }
+            else if (activeSection === 'languages') {
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, languagesLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, languagesLen);
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'categories'; 
+                    focusedIdx = selectedCat; 
+                }
+                if (e.key === 'ArrowRight') { 
+                    if (channelsLen > 0) {
+                        activeSection = 'channels'; 
+                        focusedIdx = 0; 
+                    }
+                }
+                if (e.key === 'Enter') {
+                    selectedLang = focusedIdx;
+                    updateFilteredList();
+                }
+            }
+            else if (activeSection === 'channels') {
+                if (channelsLen === 0) return;
+                
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, channelsLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, channelsLen);
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'languages'; 
+                    focusedIdx = selectedLang; 
+                }
+                if (e.key === 'ArrowRight') { 
+                    activeSection = 'player'; 
+                }
+                if (e.key === 'Enter') {
+                    loadChannel(filteredChannels[focusedIdx]);
+                }
+            }
+            else if (activeSection === 'player') {
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'channels'; 
+                }
+                if (e.key === 'Enter' && playingUrl) {
+                    isFullScreen = true;
+                    renderApp();
+                }
+            }
+
+            renderApp();
+            scrollToFocused();
+        }
+
+        function scrollToFocused() {
+            setTimeout(() => {
+                let container = null;
+                if (activeSection === 'categories') container = catRef;
+                if (activeSection === 'languages') container = langRef;
+                if (activeSection === 'channels') container = chanRef;
+
+                if (container && container.children && container.children[focusedIdx]) {
+                    const el = container.children[focusedIdx];
+                    const containerHeight = container.clientHeight;
+                    const elTop = el.offsetTop;
+                    const elHeight = el.offsetHeight;
+                    const scrollTo = elTop - containerHeight / 2 + elHeight / 2;
+                    container.scrollTo({ top: scrollTo, behavior: 'smooth' });
+                }
+            }, 50);
+        }
+
+        function renderCategories() {
+            return CATEGORIES.map((cat, i) => `
+                <div class="sidebar-item ${activeSection === 'categories' && focusedIdx === i ? 'focused' : ''} ${selectedCat === i ? 'selected' : ''}" 
+                     data-index="${i}">
+                    ${cat.name}
+                </div>
+            `).join('');
+        }
+
+        function renderLanguages() {
+            return LANGUAGES.map((lang, i) => `
+                <div class="sidebar-item ${activeSection === 'languages' && focusedIdx === i ? 'focused' : ''} ${selectedLang === i ? 'selected' : ''}"
+                     data-index="${i}">
+                    ${lang.name}
+                </div>
+            `).join('');
+        }
+
+        function renderChannels() {
+            if (!filteredChannels || filteredChannels.length === 0) {
+                return '<div class="error-message">No channels available</div>';
+            }
+
+            return filteredChannels.map((ch, i) => {
+                const isFocused = activeSection === 'channels' && focusedIdx === i;
+                return `
+                    <div class="channel-item ${isFocused ? 'focused' : ''}" data-index="${i}">
+                        <img src="${ch.icon_url || ''}" alt="${ch.title || 'Channel'}" 
+                             class="channel-icon" 
+                             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22110%22 viewBox=%220 0 200 110%22><rect width=%22200%22 height=%22110%22 fill=%22%23333%22/><text x=%22100%22 y=%2255%22 font-size=%2216%22 fill=%22%23fff%22 text-anchor=%22middle%22>${ch.title || 'Channel'}</text></svg>'">
+                        ${isFocused ? `<div class="channel-title">${ch.channel_number}. ${ch.title}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderApp() {
+            const currentHover = filteredChannels[focusedIdx] || filteredChannels[0] || {};
+
+            if (isFullScreen) {
+                appEl.innerHTML = `
+                    <div class="full-screen">
+                        <video id="fullscreen-video" src="${playingUrl}" autoplay controls></video>
+                    </div>
+                `;
+                return;
+            }
+
+            appEl.innerHTML = `
+                <div class="screen-wrapper">
+                    <div class="container">
+                        <div class="left-panel">
+                            <div class="sidebar-column categories-column">
+                                <div class="header">CATEGORIES</div>
+                                <div class="scroll-area" id="categories-scroll">
+                                    ${renderCategories()}
+                                </div>
+                            </div>
+
+                            <div class="sidebar-column languages-column">
+                                <div class="header">LANGUAGES</div>
+                                <div class="scroll-area" id="languages-scroll">
+                                    ${renderLanguages()}
+                                </div>
+                            </div>
+
+                            <div class="sidebar-column channels-column">
+                                <div class="header">CHANNELS <span>${filteredChannels.length}</span></div>
+                                <div class="scroll-area" id="channels-scroll">
+                                    ${renderChannels()}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="right-panel">
+                            <div class="ad-header">✨ ULKA TV PREMIUM ✨</div>
+                            
+                            <div class="player-wrapper ${activeSection === 'player' ? 'focused' : ''}">
+                                ${playingUrl ? 
+                                    '<video id="video-player" autoplay controls></video>' : 
+                                    `<div class="placeholder-content">
+                                        ${currentHover?.icon_url ? 
+                                            `<img src="${currentHover.icon_url}" alt="" class="placeholder-icon">` 
+                                            : '<div style="font-size: 48px; color: #00D1FF;">📺</div>'
+                                        }
+                                        <div class="placeholder-title">PRESS OK ▶</div>
+                                    </div>`
+                                }
+                            </div>
+
+                            <div class="program-grid">
+                                <div class="program-item">📺 NOW PLAYING</div>
+                                <div class="program-item">⏰ UP NEXT</div>
+                                <div class="program-item">⭐ FAVORITES</div>
+                            </div>
+
+                            <div class="marquee-container">
+                                <div class="marquee-text">
+                                    ✦ ULKA TV • PREMIUM LIVE TV • USE ARROWS TO NAVIGATE • PRESS OK TO PLAY • ENJOY THE SHOW ✦
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            catRef = document.getElementById('categories-scroll');
+            langRef = document.getElementById('languages-scroll');
+            chanRef = document.getElementById('channels-scroll');
+        }
+
+        async function init() {
+            appEl = document.getElementById('app');
+            statusEl = document.getElementById('status');
+
+            updateStatus('Initializing...');
+
+            let token = localStorage.getItem('ulka_token');
+            if (!token) {
+                token = prompt('Enter your access token:');
+                if (token) {
+                    localStorage.setItem('ulka_token', token);
+                } else {
+                    updateStatus('Token required', true);
+                    return;
+                }
+            }
+
+            renderApp();
+            
+            allChannels = await fetchChannels();
+            
+            if (allChannels.length > 0) {
+                updateFilteredList();
+                scrollToFocused();
+                updateStatus('Ready - Press ENTER on a channel to play');
+            }
+
+            window.addEventListener('keydown', handleKeyDown);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html> -->
+
+
+
+
+
+
+<!-- 
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ULKA TV Player - Perfect Alignment</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.compiled.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .screen-wrapper {
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1920px;
+            height: 100%;
+            max-height: 1080px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(145deg, #0a0a0a 0%, #000000 100%);
+            color: #fff;
+            display: flex;
+            padding: 25px;
+            box-sizing: border-box;
+            gap: 20px;
+        }
+
+        .left-panel {
+            display: flex;
+            gap: 15px;
+            height: 100%;
+            width: 620px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-column {
+            display: flex;
+            flex-direction: column;
+            background-color: #111111;
+            gap: 8px;
+            height: 100%;
+            border-radius: 12px;
+            border: 1px solid #2a2a2a;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .categories-column {
+            width: 180px;
+        }
+
+        .languages-column {
+            width: 180px;
+        }
+
+        .channels-column {
+            width: 250px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FFFAE0 0%, #f5e6b8 100%);
+            color: #1a1a1a;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            border-radius: 8px 8px 0 0;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            border-bottom: 2px solid #ffd700;
+            box-shadow: 0 2px 10px rgba(255,215,0,0.2);
+        }
+
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 8px;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            padding: 14px 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            flex-shrink: 0;
+            background-color: #1a1a1a;
+            color: #cccccc;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item.focused {
+            border: 3px solid #ff3333;
+            color: #ffffff;
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255,51,51,0.5);
+        }
+
+        .sidebar-item.selected {
+            background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%);
+        }
+
+        .sidebar-item.selected.focused {
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            color: #ffffff;
+        }
+
+        .channel-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 5px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            background-color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+
+        .channel-item.focused {
+            border: 3px solid #ff3333;
+            background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255,51,51,0.4);
+        }
+
+        .channel-icon {
+            width: 200px;
+            height: 110px;
+            object-fit: contain;
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .channel-title {
+            font-size: 13px;
+            color: #ffffff;
+            margin-top: 8px;
+            text-align: center;
+            font-weight: bold;
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+            min-width: 0;
+        }
+        
+        .ad-header {
+            background: linear-gradient(135deg, #FFFAE0 0%, #f5e6b8 100%);
+            color: #1a1a1a;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            border: 2px solid #ffd700;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.2);
+        }
+
+        .player-wrapper {
+            flex: 1;
+            background: linear-gradient(145deg, #111111 0%, #000000 100%);
+            border-radius: 12px;
+            border: 3px solid #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            min-height: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .player-wrapper.focused {
+            border: 4px solid #00D1FF;
+            box-shadow: 0 0 30px rgba(0,209,255,0.3);
+        }
+
+        #video-player {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .placeholder-content {
+            text-align: center;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .placeholder-icon {
+            max-height: 200px;
+            max-width: 400px;
+            margin-bottom: 10px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+        }
+
+        .placeholder-title {
+            font-size: 28px;
+            color: #00D1FF;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0,209,255,0.5);
+            background: rgba(0,0,0,0.6);
+            padding: 10px 30px;
+            border-radius: 40px;
+            border: 2px solid #00D1FF;
+        }
+
+        .program-grid {
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+            height: 85px;
+        }
+
+        .program-item {
+            flex: 1;
+            background: linear-gradient(135deg, #00D1FF 0%, #0099cc 100%);
+            border-radius: 8px;
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(0,209,255,0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .marquee-container {
+            height: 50px;
+            background: linear-gradient(145deg, #111111 0%, #1a1a1a 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            border-radius: 8px;
+            border: 1px solid #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .marquee-text {
+            color: #FFFAE0;
+            font-size: 18px;
+            animation: marquee 25s linear infinite;
+            white-space: nowrap;
+            padding-left: 100%;
+            font-weight: 500;
+            text-shadow: 0 0 5px rgba(255,250,224,0.3);
+        }
+
+        .full-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            z-index: 9999;
+        }
+
+        #fullscreen-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0,0,0,0.9);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 10000;
+            border: 2px solid #00D1FF;
+            box-shadow: 0 0 20px rgba(0,209,255,0.3);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .loading {
+            color: #00D1FF;
+            font-size: 18px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .error-message {
+            color: #ff3333;
+            font-size: 16px;
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,51,51,0.1);
+            border-radius: 8px;
+            border: 1px solid #ff3333;
+        }
+
+        /* Channel count badge */
+        .header span {
+            background: #ff3333;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <div id="status">Initializing player...</div>
+
+    <script>
+        // Configuration
+        const API_HOST = "https://mware.ulka.tv";
+        const CHANNELS_ENDPOINT = "/apiv2/channels/list";
+        const PALLYCON_TOKEN_URL = API_HOST + "/apiv2/pallycon/TokenIssue";
+        const STREAM_SERVER = "https://mware.ulka.tv";
+
+        // Your permanent token - ఇది శాశ్వతంగా పని చేస్తుంది
+        const PERMANENT_TOKEN = "sbp2q3vP6AMkTcfDl2jpBWsnta2NN5v/BmloedVRO89+zOFzCh7N7roKEkkKPlKCuShMKH0GfdGwVhxmTQyhLgrYGQ7yLa0S1Zm4tL4D+zCcCkYnrT8MzWDiQkKOOn6y";
+
+        const LANGUAGES = [
+            { name: "Telugu", id: 3 }, { name: "Hindi", id: 1 }, { name: "English", id: 2 }, 
+            { name: "Tamil", id: 4 }, { name: "Kannada", id: 5 }, { name: "Malayalam", id: 6 },
+            { name: "Marathi", id: 7 }, { name: "Bengali", id: 8 }, { name: "Gujarati", id: 9 },
+            { name: "Punjabi", id: 10 }, { name: "Odia", id: 11 }, { name: "Assamese", id: 25 },
+            { name: "Bhojpuri", id: 26 }, { name: "Urdu", id: 27 }, { name: "SPORTS", id: 28 }
+        ];
+
+        const CATEGORIES = [
+            { name: "Entertainment", id: 3 }, { name: "News", id: 1 }, { name: "Movies", id: 4 },
+            { name: "Music", id: 5 }, { name: "Spiritual", id: 6 }, { name: "Sports", id: 7 },
+            { name: "Shopping", id: 8 }, { name: "LifeStyle", id: 9 }, { name: "Infotainment", id: 10 },
+            { name: "Comedy", id: 11 }, { name: "Kids", id: 12 }, { name: "Local Channels", id: 13 }
+        ];
+
+        // State variables
+        let allChannels = [];
+        let filteredChannels = [];
+        let activeSection = 'categories';
+        let focusedIdx = 0;
+        let selectedCat = 0;
+        let selectedLang = 0;
+        let playingUrl = '';
+        let currentDrmToken = '';
+        let isFullScreen = false;
+        let player = null;
+        let playerInitialized = false;
+
+        // DOM references
+        let appEl, statusEl;
+        let catRef, langRef, chanRef;
+
+        // API function
+        async function getPallyTokenFromNetwork(contentId) {
+            const token = localStorage.getItem('ulka_token');
+            if (!token) {
+                throw new Error('No token found');
+            }
+            
+            const response = await fetch(PALLYCON_TOKEN_URL + '?contentId=' + contentId, {
+                method: 'GET',
+                headers: { auth: 'auth=' + token }
+            });
+            const data = await response.json();
+            return data;
+        }
+
+        function updateStatus(message, isError = false) {
+            if (statusEl) {
+                statusEl.textContent = message;
+                statusEl.style.color = isError ? '#ff3333' : '#ffffff';
+            }
+            console.log('Status:', message);
+        }
+
+        // Construct correct stream URL from encryption_url
+        function constructCorrectStreamUrl(channel) {
+            try {
+                if (channel && channel.encryption_url) {
+                    // Extract folder name from encryption_url
+                    const folderName = channel.encryption_url.split('/')[0];
+                    const correctUrl = `${STREAM_SERVER}/${folderName}/${folderName}/manifest.mpd`;
+                    console.log('✅ Constructed correct URL:', correctUrl);
+                    return correctUrl;
+                }
+                if (channel && channel.title) {
+                    const folderName = channel.title
+                        .toUpperCase()
+                        .replace(/\s+/g, '_')
+                        .replace(/[^A-Z0-9_]/g, '');
+                    const fallbackUrl = `${STREAM_SERVER}/${folderName}/${folderName}/manifest.mpd`;
+                    console.log('⚠️ Using fallback URL:', fallbackUrl);
+                    return fallbackUrl;
+                }
+                return null;
+            } catch (error) {
+                console.error('Error constructing URL:', error);
+                return null;
+            }
+        }
+
+        // Initialize player
+        async function initPlayer() {
+            try {
+                shaka.polyfill.installAll();
+                if (!shaka.Player.isBrowserSupported()) {
+                    throw new Error("Browser not supported");
+                }
+                
+                const videoElement = document.getElementById('video-player');
+                if (!videoElement) {
+                    throw new Error('Video element not found - UI not ready');
+                }
+                
+                console.log('Found video element, attaching player...');
+                
+                const newPlayer = new shaka.Player();
+                await newPlayer.attach(videoElement);
+                
+                newPlayer.addEventListener('error', (event) => {
+                    const error = event.detail;
+                    console.error('Shaka Error:', error);
+                    
+                    if (error.code === 6001 || error.code === 1001) {
+                        if (error.data && error.data[0] && error.data[0].uri) {
+                            updateStatus(`Stream not found: ${error.data[0].uri}`, true);
+                        } else {
+                            updateStatus('Stream not found - Check URL', true);
+                        }
+                    } else if (error.code === 4032) {
+                        updateStatus('DRM Error - Check token', true);
+                    } else {
+                        updateStatus(`Playback error (${error.code})`, true);
+                    }
+                });
+                
+                playerInitialized = true;
+                updateStatus('Player ready');
+                return newPlayer;
+            } catch (error) {
+                console.error('Player init error:', error);
+                updateStatus('Player initialization failed', true);
+                return null;
+            }
+        }
+
+        // Load channel
+        async function loadChannel(channel) {
+            if (!channel) return;
+            
+            try {
+                updateStatus(`Loading: ${channel.title}`);
+                
+                const res = await getPallyTokenFromNetwork(channel.encryption_url);
+                if (!res || !res.response_object || !res.response_object[0]) {
+                    throw new Error('No DRM token received');
+                }
+                
+                const token = res.response_object[0].base64Token;
+                currentDrmToken = token;
+                
+                const streamUrl = constructCorrectStreamUrl(channel);
+                
+                if (!streamUrl) {
+                    throw new Error('Could not construct stream URL');
+                }
+                
+                console.log('Original stream_url from API:', channel.stream_url);
+                console.log('Using constructed URL:', streamUrl);
+                
+                playingUrl = streamUrl;
+                activeSection = 'player';
+                renderApp();
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                if (!player) {
+                    player = await initPlayer();
+                    if (!player) return;
+                }
+                
+                const videoElement = document.getElementById('video-player');
+                if (!videoElement) {
+                    throw new Error('Video element still not found after render');
+                }
+                
+                player.resetConfiguration();
+                
+                player.configure({
+                    drm: {
+                        servers: {
+                            'com.widevine.alpha': 'https://license-global.pallycon.com/ri/licenseManager.do'
+                        }
+                    },
+                    manifest: {
+                        retryParameters: {
+                            maxAttempts: 3,
+                            baseDelay: 1000,
+                            backoffFactor: 2,
+                            timeout: 30000
+                        }
+                    },
+                    streaming: {
+                        retryParameters: {
+                            maxAttempts: 3,
+                            baseDelay: 1000,
+                            backoffFactor: 2,
+                            timeout: 30000
+                        }
+                    }
+                });
+
+                if (player.getNetworkingEngine()) {
+                    player.getNetworkingEngine().clearAllRequestFilters();
+                    player.getNetworkingEngine().registerRequestFilter((type, request) => {
+                        if (type === shaka.net.NetworkingEngine.RequestType.LICENSE) {
+                            request.headers['pallycon-customdata-v2'] = token;
+                            console.log('License request with token');
+                        }
+                    });
+                }
+                
+                updateStatus('Buffering...');
+                await player.load(streamUrl);
+                updateStatus(`Playing: ${channel.title}`);
+                
+                videoElement.muted = false;
+                videoElement.volume = 1.0;
+                videoElement.play().catch(e => console.log('Play error:', e));
+                
+            } catch (err) {
+                console.error("Playback Error:", err);
+                updateStatus(`Playback failed: ${err.message || 'Unknown error'}`, true);
+            }
+        }
+
+        // Fetch channels
+        async function fetchChannels() {
+            // ముందుగా PERMANENT_TOKEN ని use చేయండి
+            let token = PERMANENT_TOKEN;
+            
+            // PERMANENT_TOKEN ని localStorage లో set చేయండి (ఇతర functions కోసం)
+            localStorage.setItem('ulka_token', token);
+            
+            // If no token in localStorage, try to get from URL parameter
+            if (!token) {
+                const urlParams = new URLSearchParams(window.location.search);
+                token = urlParams.get('token');
+                if (token) {
+                    localStorage.setItem('ulka_token', token);
+                }
+            }
+            
+            // If still no token, try to get from a global variable (if set by parent app)
+            if (!token && window.ULKA_TOKEN) {
+                token = window.ULKA_TOKEN;
+                localStorage.setItem('ulka_token', token);
+            }
+
+            if (!token) {
+                updateStatus('Error: No authentication token available', true);
+                console.error('No token found in localStorage, URL params, or global variable');
+                return [];
+            }
+
+            try {
+                updateStatus('Fetching channels...');
+                const response = await axios.post(`${API_HOST}${CHANNELS_ENDPOINT}`, { auth: token });
+                if (response.data.status_code === 200) {
+                    const data = response.data.response_object;
+                    
+                    if (data.length > 0) {
+                        console.log('Sample channel data:', {
+                            title: data[0].title,
+                            encryption_url: data[0].encryption_url,
+                            stream_url: data[0].stream_url
+                        });
+                    }
+                    
+                    updateStatus(`Loaded ${data.length} channels`);
+                    return data;
+                }
+                return [];
+            } catch (err) { 
+                console.error("API Error:", err);
+                updateStatus('Error fetching channels', true);
+                return [];
+            }
+        }
+
+        // Update filtered list
+        function updateFilteredList() {
+            if (!allChannels || allChannels.length === 0) return;
+            
+            const cId = CATEGORIES[selectedCat].id;
+            const lId = LANGUAGES[selectedLang].id;
+            
+            filteredChannels = allChannels.filter(ch => 
+                ch.subgenre_id === cId && ch.genre_id === lId
+            );
+            
+            console.log(`Filtered: ${filteredChannels.length} channels`);
+            
+            if (activeSection === 'channels') {
+                focusedIdx = 0;
+            }
+            
+            renderApp();
+        }
+
+        // Navigation helper
+        function loopIndex(idx, len) {
+            if (len === 0) return 0;
+            return (idx + len) % len;
+        }
+
+        // Handle key navigation
+        function handleKeyDown(e) {
+            if (e.key.startsWith('Arrow')) {
+                e.preventDefault();
+            }
+
+            if (isFullScreen) {
+                if (e.key === 'Escape' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    isFullScreen = false;
+                    renderApp();
+                    return;
+                }
+
+                if (filteredChannels.length > 0) {
+                    if (e.key === 'ArrowRight') {
+                        focusedIdx = loopIndex(focusedIdx + 1, filteredChannels.length);
+                        loadChannel(filteredChannels[focusedIdx]);
+                    } else if (e.key === 'ArrowLeft') {
+                        focusedIdx = loopIndex(focusedIdx - 1, filteredChannels.length);
+                        loadChannel(filteredChannels[focusedIdx]);
+                    }
+                }
+                return;
+            }
+
+            if (e.key === 'Escape' || e.key === 'Backspace') {
+                e.preventDefault();
+                if (activeSection === 'player') {
+                    activeSection = 'channels';
+                } else if (activeSection === 'channels') {
+                    activeSection = 'languages';
+                    focusedIdx = selectedLang;
+                } else if (activeSection === 'languages') {
+                    activeSection = 'categories';
+                    focusedIdx = selectedCat;
+                } else {
+                    // Don't exit, just stay at categories
+                    console.log('At main menu');
+                }
+                renderApp();
+                scrollToFocused();
+                return;
+            }
+
+            const categoriesLen = CATEGORIES.length;
+            const languagesLen = LANGUAGES.length;
+            const channelsLen = filteredChannels.length;
+
+            if (activeSection === 'categories') {
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, categoriesLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, categoriesLen);
+                if (e.key === 'ArrowRight') { 
+                    activeSection = 'languages'; 
+                    focusedIdx = selectedLang; 
+                }
+                if (e.key === 'Enter') {
+                    selectedCat = focusedIdx;
+                    updateFilteredList();
+                }
+            }
+            else if (activeSection === 'languages') {
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, languagesLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, languagesLen);
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'categories'; 
+                    focusedIdx = selectedCat; 
+                }
+                if (e.key === 'ArrowRight') { 
+                    if (channelsLen > 0) {
+                        activeSection = 'channels'; 
+                        focusedIdx = 0; 
+                    }
+                }
+                if (e.key === 'Enter') {
+                    selectedLang = focusedIdx;
+                    updateFilteredList();
+                }
+            }
+            else if (activeSection === 'channels') {
+                if (channelsLen === 0) return;
+                
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, channelsLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, channelsLen);
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'languages'; 
+                    focusedIdx = selectedLang; 
+                }
+                if (e.key === 'ArrowRight') { 
+                    activeSection = 'player'; 
+                }
+                if (e.key === 'Enter') {
+                    loadChannel(filteredChannels[focusedIdx]);
+                }
+            }
+            else if (activeSection === 'player') {
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'channels'; 
+                }
+                if (e.key === 'Enter' && playingUrl) {
+                    isFullScreen = true;
+                    renderApp();
+                }
+            }
+
+            renderApp();
+            scrollToFocused();
+        }
+
+        function scrollToFocused() {
+            setTimeout(() => {
+                let container = null;
+                if (activeSection === 'categories') container = catRef;
+                if (activeSection === 'languages') container = langRef;
+                if (activeSection === 'channels') container = chanRef;
+
+                if (container && container.children && container.children[focusedIdx]) {
+                    const el = container.children[focusedIdx];
+                    const containerHeight = container.clientHeight;
+                    const elTop = el.offsetTop;
+                    const elHeight = el.offsetHeight;
+                    const scrollTo = elTop - containerHeight / 2 + elHeight / 2;
+                    container.scrollTo({ top: scrollTo, behavior: 'smooth' });
+                }
+            }, 50);
+        }
+
+        function renderCategories() {
+            return CATEGORIES.map((cat, i) => `
+                <div class="sidebar-item ${activeSection === 'categories' && focusedIdx === i ? 'focused' : ''} ${selectedCat === i ? 'selected' : ''}" 
+                     data-index="${i}">
+                    ${cat.name}
+                </div>
+            `).join('');
+        }
+
+        function renderLanguages() {
+            return LANGUAGES.map((lang, i) => `
+                <div class="sidebar-item ${activeSection === 'languages' && focusedIdx === i ? 'focused' : ''} ${selectedLang === i ? 'selected' : ''}"
+                     data-index="${i}">
+                    ${lang.name}
+                </div>
+            `).join('');
+        }
+
+        function renderChannels() {
+            if (!filteredChannels || filteredChannels.length === 0) {
+                return '<div class="error-message">No channels available</div>';
+            }
+
+            return filteredChannels.map((ch, i) => {
+                const isFocused = activeSection === 'channels' && focusedIdx === i;
+                return `
+                    <div class="channel-item ${isFocused ? 'focused' : ''}" data-index="${i}">
+                        <img src="${ch.icon_url || ''}" alt="${ch.title || 'Channel'}" 
+                             class="channel-icon" 
+                             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22110%22 viewBox=%220 0 200 110%22><rect width=%22200%22 height=%22110%22 fill=%22%23333%22/><text x=%22100%22 y=%2255%22 font-size=%2216%22 fill=%22%23fff%22 text-anchor=%22middle%22>${ch.title || 'Channel'}</text></svg>'">
+                        ${isFocused ? `<div class="channel-title">${ch.channel_number}. ${ch.title}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderApp() {
+            const currentHover = filteredChannels[focusedIdx] || filteredChannels[0] || {};
+
+            if (isFullScreen) {
+                appEl.innerHTML = `
+                    <div class="full-screen">
+                        <video id="fullscreen-video" src="${playingUrl}" autoplay controls></video>
+                    </div>
+                `;
+                return;
+            }
+
+            appEl.innerHTML = `
+                <div class="screen-wrapper">
+                    <div class="container">
+                        <div class="left-panel">
+                            <div class="sidebar-column categories-column">
+                                <div class="header">CATEGORIES</div>
+                                <div class="scroll-area" id="categories-scroll">
+                                    ${renderCategories()}
+                                </div>
+                            </div>
+
+                            <div class="sidebar-column languages-column">
+                                <div class="header">LANGUAGES</div>
+                                <div class="scroll-area" id="languages-scroll">
+                                    ${renderLanguages()}
+                                </div>
+                            </div>
+
+                            <div class="sidebar-column channels-column">
+                                <div class="header">CHANNELS <span>${filteredChannels.length}</span></div>
+                                <div class="scroll-area" id="channels-scroll">
+                                    ${renderChannels()}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="right-panel">
+                            <div class="ad-header">✨ ULKA TV PREMIUM ✨</div>
+                            
+                            <div class="player-wrapper ${activeSection === 'player' ? 'focused' : ''}">
+                                ${playingUrl ? 
+                                    '<video id="video-player" autoplay controls></video>' : 
+                                    `<div class="placeholder-content">
+                                        ${currentHover?.icon_url ? 
+                                            `<img src="${currentHover.icon_url}" alt="" class="placeholder-icon">` 
+                                            : '<div style="font-size: 48px; color: #00D1FF;">📺</div>'
+                                        }
+                                        <div class="placeholder-title">PRESS OK ▶</div>
+                                    </div>`
+                                }
+                            </div>
+
+                            <div class="program-grid">
+                                <div class="program-item">📺 NOW PLAYING</div>
+                                <div class="program-item">⏰ UP NEXT</div>
+                                <div class="program-item">⭐ FAVORITES</div>
+                            </div>
+
+                            <div class="marquee-container">
+                                <div class="marquee-text">
+                                    ✦ ULKA TV • PREMIUM LIVE TV • USE ARROWS TO NAVIGATE • PRESS OK TO PLAY • ENJOY THE SHOW ✦
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            catRef = document.getElementById('categories-scroll');
+            langRef = document.getElementById('languages-scroll');
+            chanRef = document.getElementById('channels-scroll');
+        }
+
+        async function init() {
+            appEl = document.getElementById('app');
+            statusEl = document.getElementById('status');
+
+            updateStatus('Initializing...');
+
+            // Token ని permanent గా set చేయండి
+            localStorage.setItem('ulka_token', PERMANENT_TOKEN);
+            console.log('✅ Permanent token set successfully');
+
+            renderApp();
+            
+            allChannels = await fetchChannels();
+            
+            if (allChannels.length > 0) {
+                updateFilteredList();
+                scrollToFocused();
+                updateStatus('Ready - Press ENTER on a channel to play');
+            } else {
+                updateStatus('No channels loaded - Check token', true);
+            }
+
+            window.addEventListener('keydown', handleKeyDown);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html> -->
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ULKA TV Player - Perfect Alignment</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.compiled.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .screen-wrapper {
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1920px;
+            height: 100%;
+            max-height: 1080px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(145deg, #0a0a0a 0%, #000000 100%);
+            color: #fff;
+            display: flex;
+            padding: 25px;
+            box-sizing: border-box;
+            gap: 20px;
+        }
+
+        .left-panel {
+            display: flex;
+            gap: 15px;
+            height: 100%;
+            width: 620px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-column {
+            display: flex;
+            flex-direction: column;
+            background-color: #111111;
+            gap: 8px;
+            height: 100%;
+            border-radius: 12px;
+            border: 1px solid #2a2a2a;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .categories-column {
+            width: 180px;
+        }
+
+        .languages-column {
+            width: 180px;
+        }
+
+        .channels-column {
+            width: 250px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FFFAE0 0%, #f5e6b8 100%);
+            color: #1a1a1a;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            border-radius: 8px 8px 0 0;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            border-bottom: 2px solid #ffd700;
+            box-shadow: 0 2px 10px rgba(255,215,0,0.2);
+        }
+
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 8px;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            padding: 14px 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            flex-shrink: 0;
+            background-color: #1a1a1a;
+            color: #cccccc;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item.focused {
+            border: 3px solid #ff3333;
+            color: #ffffff;
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255,51,51,0.5);
+        }
+
+        .sidebar-item.selected {
+            background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%);
+        }
+
+        .sidebar-item.selected.focused {
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            color: #ffffff;
+        }
+
+        .channel-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 5px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            background-color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+
+        .channel-item.focused {
+            border: 3px solid #ff3333;
+            background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255,51,51,0.4);
+        }
+
+        .channel-icon {
+            width: 200px;
+            height: 110px;
+            object-fit: contain;
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .channel-title {
+            font-size: 13px;
+            color: #ffffff;
+            margin-top: 8px;
+            text-align: center;
+            font-weight: bold;
+            background: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+            min-width: 0;
+        }
+        
+        .ad-header {
+            background: linear-gradient(135deg, #FFFAE0 0%, #f5e6b8 100%);
+            color: #1a1a1a;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            border: 2px solid #ffd700;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.2);
+        }
+
+        .player-wrapper {
+            flex: 1;
+            background: linear-gradient(145deg, #111111 0%, #000000 100%);
+            border-radius: 12px;
+            border: 3px solid #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            min-height: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .player-wrapper.focused {
+            border: 4px solid #00D1FF;
+            box-shadow: 0 0 30px rgba(0,209,255,0.3);
+        }
+
+        #video-player {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .placeholder-content {
+            text-align: center;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .placeholder-icon {
+            max-height: 200px;
+            max-width: 400px;
+            margin-bottom: 10px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+        }
+
+        .placeholder-title {
+            font-size: 28px;
+            color: #00D1FF;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0,209,255,0.5);
+            background: rgba(0,0,0,0.6);
+            padding: 10px 30px;
+            border-radius: 40px;
+            border: 2px solid #00D1FF;
+        }
+
+        .program-grid {
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+            height: 85px;
+        }
+
+        .program-item {
+            flex: 1;
+            background: linear-gradient(135deg, #00D1FF 0%, #0099cc 100%);
+            border-radius: 8px;
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(0,209,255,0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .marquee-container {
+            height: 50px;
+            background: linear-gradient(145deg, #111111 0%, #1a1a1a 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            border-radius: 8px;
+            border: 1px solid #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .marquee-text {
+            color: #FFFAE0;
+            font-size: 18px;
+            animation: marquee 25s linear infinite;
+            white-space: nowrap;
+            padding-left: 100%;
+            font-weight: 500;
+            text-shadow: 0 0 5px rgba(255,250,224,0.3);
+        }
+
+        .full-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            z-index: 9999;
+        }
+
+        #fullscreen-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0,0,0,0.9);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 10000;
+            border: 2px solid #00D1FF;
+            box-shadow: 0 0 20px rgba(0,209,255,0.3);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .loading {
+            color: #00D1FF;
+            font-size: 18px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .error-message {
+            color: #ff3333;
+            font-size: 16px;
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,51,51,0.1);
+            border-radius: 8px;
+            border: 1px solid #ff3333;
+        }
+
+        /* Channel count badge */
+        .header span {
+            background: #ff3333;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <div id="status">Initializing player...</div>
+
+    <script>
+        // Configuration
+        const API_HOST = "https://mware.ulka.tv";
+        const CHANNELS_ENDPOINT = "/apiv2/channels/list";
+        const PALLYCON_TOKEN_URL = API_HOST + "/apiv2/pallycon/TokenIssue";
+
+        // Your permanent token
+        const PERMANENT_TOKEN = "sbp2q3vP6AMkTcfDl2jpBWsnta2NN5v/BmloedVRO89+zOFzCh7N7roKEkkKPlKCuShMKH0GfdGwVhxmTQyhLgrYGQ7yLa0S1Zm4tL4D+zCcCkYnrT8MzWDiQkKOOn6y";
+
+        const LANGUAGES = [
+            { name: "Telugu", id: 3 }, { name: "Hindi", id: 1 }, { name: "English", id: 2 }, 
+            { name: "Tamil", id: 4 }, { name: "Kannada", id: 5 }, { name: "Malayalam", id: 6 },
+            { name: "Marathi", id: 7 }, { name: "Bengali", id: 8 }, { name: "Gujarati", id: 9 },
+            { name: "Punjabi", id: 10 }, { name: "Odia", id: 11 }, { name: "Assamese", id: 25 },
+            { name: "Bhojpuri", id: 26 }, { name: "Urdu", id: 27 }, { name: "SPORTS", id: 28 }
+        ];
+
+        const CATEGORIES = [
+            { name: "Entertainment", id: 3 }, { name: "News", id: 1 }, { name: "Movies", id: 4 },
+            { name: "Music", id: 5 }, { name: "Spiritual", id: 6 }, { name: "Sports", id: 7 },
+            { name: "Shopping", id: 8 }, { name: "LifeStyle", id: 9 }, { name: "Infotainment", id: 10 },
+            { name: "Comedy", id: 11 }, { name: "Kids", id: 12 }, { name: "Local Channels", id: 13 }
+        ];
+
+        // State variables
+        let allChannels = [];
+        let filteredChannels = [];
+        let activeSection = 'categories';
+        let focusedIdx = 0;
+        let selectedCat = 0;
+        let selectedLang = 0;
+        let playingUrl = '';
+        let currentDrmToken = '';
+        let isFullScreen = false;
+        let player = null;
+        let playerInitialized = false;
+
+        // DOM references
+        let appEl, statusEl;
+        let catRef, langRef, chanRef;
+
+        function updateStatus(message, isError = false) {
+            if (statusEl) {
+                statusEl.textContent = message;
+                statusEl.style.color = isError ? '#ff3333' : '#ffffff';
+            }
+            console.log('Status:', message);
+        }
+
+        // API function - Get DRM token from Pallycon
+        async function getPallyTokenFromNetwork(contentId) {
+            const token = localStorage.getItem('ulka_token');
+            if (!token) {
+                throw new Error('No token found');
+            }
+            
+            // Format contentId properly
+            const encodedContentId = encodeURIComponent(contentId);
+            const url = PALLYCON_TOKEN_URL + '?contentId=' + encodedContentId;
+            
+            console.log('Requesting DRM token from:', url);
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: { 
+                        'auth': 'auth=' + token,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('DRM Token API Response:', data);
+                
+                if (data.error_code !== 1) {
+                    throw new Error(`API error: ${data.error_description}`);
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Error fetching DRM token:', error);
+                throw error;
+            }
+        }
+
+        // Initialize player
+        async function initPlayer() {
+            try {
+                shaka.polyfill.installAll();
+                if (!shaka.Player.isBrowserSupported()) {
+                    throw new Error("Browser not supported");
+                }
+                
+                const videoElement = document.getElementById('video-player');
+                if (!videoElement) {
+                    throw new Error('Video element not found - UI not ready');
+                }
+                
+                console.log('Found video element, attaching player...');
+                
+                const newPlayer = new shaka.Player();
+                await newPlayer.attach(videoElement);
+                
+                newPlayer.addEventListener('error', (event) => {
+                    const error = event.detail;
+                    console.error('Shaka Error:', error);
+                    
+                    if (error.code === 6001 || error.code === 1001) {
+                        updateStatus(`Stream not found`, true);
+                    } else if (error.code === 4032) {
+                        updateStatus('DRM Error - Invalid token', true);
+                        console.error('DRM 4032: Token validation failed');
+                    } else {
+                        updateStatus(`Playback error (${error.code})`, true);
+                    }
+                });
+                
+                playerInitialized = true;
+                updateStatus('Player ready');
+                return newPlayer;
+            } catch (error) {
+                console.error('Player init error:', error);
+                updateStatus('Player initialization failed', true);
+                return null;
+            }
+        }
+
+        // Load channel
+        // async function loadChannel(channel) {
+        //     if (!channel) return;
+            
+        //     try {
+        //         updateStatus(`Loading: ${channel.title}`);
+                
+        //         // Check if channel is encrypted
+        //         const isEncrypted = channel.encryption === 1 || channel.encryption_url ? true : false;
+                
+        //         let streamUrl = channel.stream_url;
+                
+        //         if (!streamUrl) {
+        //             throw new Error('No stream URL available');
+        //         }
+                
+        //         console.log('📺 Using stream_url:', streamUrl);
+        //         console.log('Channel encryption status:', isEncrypted ? '🔐 ENCRYPTED' : '🔓 UNENCRYPTED');
+                
+        //         // If encrypted, get DRM token
+        //         if (isEncrypted) {
+        //             updateStatus('Fetching DRM token...');
+                    
+        //             // Get contentId from encryption_url
+        //             const contentId = channel.encryption_url;
+        //             console.log('Content ID for token:', contentId);
+                    
+        //             const res = await getPallyTokenFromNetwork(contentId);
+                    
+        //             if (!res || !res.response_object || !res.response_object[0]) {
+        //                 throw new Error('No DRM token received');
+        //             }
+                    
+        //             const drmToken = res.response_object[0].base64Token;
+        //             currentDrmToken = drmToken;
+        //             console.log('✅ DRM token received (length: ' + drmToken.length + ')');
+                    
+        //             // Store token for later use
+        //             window.currentDrmToken = drmToken;
+        //         }
+                
+        //         playingUrl = streamUrl;
+        //         activeSection = 'player';
+        //         renderApp();
+                
+        //         await new Promise(resolve => setTimeout(resolve, 100));
+                
+        //         if (!player) {
+        //             player = await initPlayer();
+        //             if (!player) return;
+        //         }
+                
+        //         const videoElement = document.getElementById('video-player');
+        //         if (!videoElement) {
+        //             throw new Error('Video element not found');
+        //         }
+                
+        //         player.resetConfiguration();
+                
+        //         // Configure for encrypted content
+        //         if (isEncrypted && window.currentDrmToken) {
+        //             console.log('Configuring DRM with token');
+                    
+        //             // Basic DRM configuration
+        //             player.configure({
+        //                 drm: {
+        //                     servers: {
+        //                         'com.widevine.alpha': 'https://license-global.pallycon.com/ri/licenseManager.do'
+        //                     }
+        //                 }
+        //             });
+
+        //             // Set up license request filter
+        //             if (player.getNetworkingEngine()) {
+        //                 player.getNetworkingEngine().clearAllRequestFilters();
+                        
+        //                 // Add request filter for license requests
+        //                 player.getNetworkingEngine().registerRequestFilter((type, request) => {
+        //                     if (type === shaka.net.NetworkingEngine.RequestType.LICENSE) {
+        //                         // Pallycon specific header
+        //                         request.headers['pallycon-customdata-v2'] = window.currentDrmToken;
+        //                         console.log('License request with token added');
+                                
+        //                         // Also log the request URL
+        //                         console.log('License URL:', request.uris[0]);
+        //                     }
+        //                 });
+        //             }
+                    
+        //             updateStatus('Starting encrypted stream...');
+        //         } else {
+        //             // Unencrypted stream
+        //             player.configure({});
+        //             updateStatus('Starting unencrypted stream...');
+        //         }
+                
+        //         // Load the stream
+        //         await player.load(streamUrl);
+        //         updateStatus(`▶️ Playing: ${channel.title}`);
+                
+        //         // Start playback
+        //         videoElement.muted = false;
+        //         videoElement.volume = 1.0;
+        //         await videoElement.play();
+                
+        //     } catch (err) {
+        //         console.error("❌ Playback Error:", err);
+                
+        //         if (err.code === 4032) {
+        //             updateStatus('DRM Error - Invalid token', true);
+        //             console.log('DRM Troubleshooting:');
+        //             console.log('1. Token format may be incorrect');
+        //             console.log('2. Token may be expired');
+        //             console.log('3. Content ID may be wrong:', channel?.encryption_url);
+        //         } else {
+        //             updateStatus(`Playback failed: ${err.message || 'Unknown error'}`, true);
+        //         }
+        //     }
+        // }
+
+        // Load channel - EXACTLY like ShakaPlayer.jsx with HTTPS fix
+        // Load channel - FIXED VERSION
+async function loadChannel(channel) {
+    if (!channel) return;
+    
+    try {
+        updateStatus(`Loading: ${channel.title}`);
+        
+        // Check if channel is encrypted
+        const isEncrypted = channel.encryption === 1 || channel.encryption_url ? true : false;
+        
+        let streamUrl = channel.stream_url;
+        
+        if (!streamUrl) {
+            throw new Error('No stream URL available');
+        }
+        
+        console.log('📺 Using stream_url:', streamUrl);
+        console.log('Channel encryption status:', isEncrypted ? '🔐 ENCRYPTED' : '🔓 UNENCRYPTED');
+        
+        // If encrypted, get DRM token
+        if (isEncrypted) {
+            updateStatus('Fetching DRM token...');
+            
+            const contentId = channel.encryption_url;
+            console.log('Content ID for token:', contentId);
+            
+            const res = await getPallyTokenFromNetwork(contentId);
+            
+            if (!res || !res.response_object || !res.response_object[0]) {
+                throw new Error('No DRM token received');
+            }
+            
+            const drmToken = res.response_object[0].base64Token;
+            currentDrmToken = drmToken;
+            console.log('✅ DRM token received (length: ' + drmToken.length + ')');
+            
+            // Store token for later use
+            window.currentDrmToken = drmToken;
+        }
+        
+        playingUrl = streamUrl;
+        activeSection = 'player';
+        renderApp();
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        if (!player) {
+            player = await initPlayer();
+            if (!player) return;
+        }
+        
+        const videoElement = document.getElementById('video-player');
+        if (!videoElement) {
+            throw new Error('Video element not found');
+        }
+        
+        player.resetConfiguration();
+        
+        // Configure for encrypted content - FIXED robustness format
+        if (isEncrypted && window.currentDrmToken) {
+            console.log('Configuring DRM with token');
+            
+            // FIXED configuration - robustness as strings, not arrays
+            player.configure({
+                drm: {
+                    servers: {
+                        'com.widevine.alpha': 'https://license-global.pallycon.com/ri/licenseManager.do',
+                        'com.microsoft.playready': 'https://license-global.pallycon.com/ri/licenseManager.do'
+                    },
+                    advanced: {
+                        'com.widevine.alpha': {
+                            'videoRobustness': 'SW_SECURE_CRYPTO',  // Fixed: string, not array
+                            'audioRobustness': 'SW_SECURE_CRYPTO'   // Fixed: string, not array
+                        }
+                    }
+                }
+            });
+
+            // Set up license request filter
+            if (player.getNetworkingEngine()) {
+                player.getNetworkingEngine().clearAllRequestFilters();
+                
+                player.getNetworkingEngine().registerRequestFilter((type, request) => {
+                    if (type === shaka.net.NetworkingEngine.RequestType.LICENSE) {
+                        request.headers['pallycon-customdata-v2'] = window.currentDrmToken;
+                        console.log('📜 License request with token added');
+                    }
+                });
+            }
+            
+            updateStatus('Starting encrypted stream...');
+        } else {
+            // Unencrypted stream
+            player.configure({});
+            updateStatus('Starting unencrypted stream...');
+        }
+        
+        // Load the stream - use original HTTP URL
+        await player.load(streamUrl);
+        updateStatus(`▶️ Playing: ${channel.title}`);
+        
+        // Start playback
+        videoElement.muted = false;
+        videoElement.volume = 1.0;
+        await videoElement.play();
+        
+    } catch (err) {
+        console.error("❌ Playback Error:", err);
+        
+        if (err.code === 4032) {
+            updateStatus('DRM Error - Invalid token', true);
+        } else if (err.code === 1002 || err.code === 6001) {
+            updateStatus('Stream error - Server issue', true);
+        } else {
+            updateStatus(`Playback failed: ${err.message || 'Unknown error'}`, true);
+        }
+    }
+}
+
+        // Fetch channels
+        async function fetchChannels() {
+            // Set permanent token
+            localStorage.setItem('ulka_token', PERMANENT_TOKEN);
+            let token = PERMANENT_TOKEN;
+
+            try {
+                updateStatus('Fetching channels...');
+                const response = await axios.post(`${API_HOST}${CHANNELS_ENDPOINT}`, { auth: token });
+                if (response.data.status_code === 200) {
+                    const data = response.data.response_object;
+                    updateStatus(`Loaded ${data.length} channels`);
+                    return data;
+                }
+                return [];
+            } catch (err) { 
+                console.error("API Error:", err);
+                updateStatus('Error fetching channels', true);
+                return [];
+            }
+        }
+
+        // Update filtered list
+        function updateFilteredList() {
+            if (!allChannels || allChannels.length === 0) return;
+            
+            const cId = CATEGORIES[selectedCat].id;
+            const lId = LANGUAGES[selectedLang].id;
+            
+            filteredChannels = allChannels.filter(ch => 
+                ch.subgenre_id === cId && ch.genre_id === lId
+            );
+            
+            console.log(`Filtered: ${filteredChannels.length} channels`);
+            
+            if (activeSection === 'channels') {
+                focusedIdx = 0;
+            }
+            
+            renderApp();
+        }
+
+        // Navigation helper
+        function loopIndex(idx, len) {
+            if (len === 0) return 0;
+            return (idx + len) % len;
+        }
+
+        // Handle key navigation
+        function handleKeyDown(e) {
+            if (e.key.startsWith('Arrow')) {
+                e.preventDefault();
+            }
+
+            if (isFullScreen) {
+                if (e.key === 'Escape' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    isFullScreen = false;
+                    renderApp();
+                    return;
+                }
+
+                if (filteredChannels.length > 0) {
+                    if (e.key === 'ArrowRight') {
+                        focusedIdx = loopIndex(focusedIdx + 1, filteredChannels.length);
+                        loadChannel(filteredChannels[focusedIdx]);
+                    } else if (e.key === 'ArrowLeft') {
+                        focusedIdx = loopIndex(focusedIdx - 1, filteredChannels.length);
+                        loadChannel(filteredChannels[focusedIdx]);
+                    }
+                }
+                return;
+            }
+
+            if (e.key === 'Escape' || e.key === 'Backspace') {
+                e.preventDefault();
+                if (activeSection === 'player') {
+                    activeSection = 'channels';
+                } else if (activeSection === 'channels') {
+                    activeSection = 'languages';
+                    focusedIdx = selectedLang;
+                } else if (activeSection === 'languages') {
+                    activeSection = 'categories';
+                    focusedIdx = selectedCat;
+                } else {
+                    console.log('At main menu');
+                }
+                renderApp();
+                scrollToFocused();
+                return;
+            }
+
+            const categoriesLen = CATEGORIES.length;
+            const languagesLen = LANGUAGES.length;
+            const channelsLen = filteredChannels.length;
+
+            if (activeSection === 'categories') {
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, categoriesLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, categoriesLen);
+                if (e.key === 'ArrowRight') { 
+                    activeSection = 'languages'; 
+                    focusedIdx = selectedLang; 
+                }
+                if (e.key === 'Enter') {
+                    selectedCat = focusedIdx;
+                    updateFilteredList();
+                }
+            }
+            else if (activeSection === 'languages') {
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, languagesLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, languagesLen);
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'categories'; 
+                    focusedIdx = selectedCat; 
+                }
+                if (e.key === 'ArrowRight') { 
+                    if (channelsLen > 0) {
+                        activeSection = 'channels'; 
+                        focusedIdx = 0; 
+                    }
+                }
+                if (e.key === 'Enter') {
+                    selectedLang = focusedIdx;
+                    updateFilteredList();
+                }
+            }
+            else if (activeSection === 'channels') {
+                if (channelsLen === 0) return;
+                
+                if (e.key === 'ArrowDown') focusedIdx = loopIndex(focusedIdx + 1, channelsLen);
+                if (e.key === 'ArrowUp') focusedIdx = loopIndex(focusedIdx - 1, channelsLen);
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'languages'; 
+                    focusedIdx = selectedLang; 
+                }
+                if (e.key === 'ArrowRight') { 
+                    activeSection = 'player'; 
+                }
+                if (e.key === 'Enter') {
+                    loadChannel(filteredChannels[focusedIdx]);
+                }
+            }
+            else if (activeSection === 'player') {
+                if (e.key === 'ArrowLeft') { 
+                    activeSection = 'channels'; 
+                }
+                if (e.key === 'Enter' && playingUrl) {
+                    isFullScreen = true;
+                    renderApp();
+                }
+            }
+
+            renderApp();
+            scrollToFocused();
+        }
+
+        function scrollToFocused() {
+            setTimeout(() => {
+                let container = null;
+                if (activeSection === 'categories') container = catRef;
+                if (activeSection === 'languages') container = langRef;
+                if (activeSection === 'channels') container = chanRef;
+
+                if (container && container.children && container.children[focusedIdx]) {
+                    const el = container.children[focusedIdx];
+                    const containerHeight = container.clientHeight;
+                    const elTop = el.offsetTop;
+                    const elHeight = el.offsetHeight;
+                    const scrollTo = elTop - containerHeight / 2 + elHeight / 2;
+                    container.scrollTo({ top: scrollTo, behavior: 'smooth' });
+                }
+            }, 50);
+        }
+
+        function renderCategories() {
+            return CATEGORIES.map((cat, i) => `
+                <div class="sidebar-item ${activeSection === 'categories' && focusedIdx === i ? 'focused' : ''} ${selectedCat === i ? 'selected' : ''}" 
+                     data-index="${i}">
+                    ${cat.name}
+                </div>
+            `).join('');
+        }
+
+        function renderLanguages() {
+            return LANGUAGES.map((lang, i) => `
+                <div class="sidebar-item ${activeSection === 'languages' && focusedIdx === i ? 'focused' : ''} ${selectedLang === i ? 'selected' : ''}"
+                     data-index="${i}">
+                    ${lang.name}
+                </div>
+            `).join('');
+        }
+
+        function renderChannels() {
+            if (!filteredChannels || filteredChannels.length === 0) {
+                return '<div class="error-message">No channels available</div>';
+            }
+
+            return filteredChannels.map((ch, i) => {
+                const isFocused = activeSection === 'channels' && focusedIdx === i;
+                return `
+                    <div class="channel-item ${isFocused ? 'focused' : ''}" data-index="${i}">
+                        <img src="${ch.icon_url || ''}" alt="${ch.title || 'Channel'}" 
+                             class="channel-icon" 
+                             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22110%22 viewBox=%220 0 200 110%22><rect width=%22200%22 height=%22110%22 fill=%22%23333%22/><text x=%22100%22 y=%2255%22 font-size=%2216%22 fill=%22%23fff%22 text-anchor=%22middle%22>${ch.title || 'Channel'}</text></svg>'">
+                        ${isFocused ? `<div class="channel-title">${ch.channel_number}. ${ch.title}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderApp() {
+            const currentHover = filteredChannels[focusedIdx] || filteredChannels[0] || {};
+
+            if (isFullScreen) {
+                appEl.innerHTML = `
+                    <div class="full-screen">
+                        <video id="fullscreen-video" src="${playingUrl}" autoplay controls></video>
+                    </div>
+                `;
+                return;
+            }
+
+            appEl.innerHTML = `
+                <div class="screen-wrapper">
+                    <div class="container">
+                        <div class="left-panel">
+                            <div class="sidebar-column categories-column">
+                                <div class="header">CATEGORIES</div>
+                                <div class="scroll-area" id="categories-scroll">
+                                    ${renderCategories()}
+                                </div>
+                            </div>
+
+                            <div class="sidebar-column languages-column">
+                                <div class="header">LANGUAGES</div>
+                                <div class="scroll-area" id="languages-scroll">
+                                    ${renderLanguages()}
+                                </div>
+                            </div>
+
+                            <div class="sidebar-column channels-column">
+                                <div class="header">CHANNELS <span>${filteredChannels.length}</span></div>
+                                <div class="scroll-area" id="channels-scroll">
+                                    ${renderChannels()}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="right-panel">
+                            <div class="ad-header">✨ ULKA TV PREMIUM ✨</div>
+                            
+                            <div class="player-wrapper ${activeSection === 'player' ? 'focused' : ''}">
+                                ${playingUrl ? 
+                                    '<video id="video-player" autoplay controls></video>' : 
+                                    `<div class="placeholder-content">
+                                        ${currentHover?.icon_url ? 
+                                            `<img src="${currentHover.icon_url}" alt="" class="placeholder-icon">` 
+                                            : '<div style="font-size: 48px; color: #00D1FF;">📺</div>'
+                                        }
+                                        <div class="placeholder-title">PRESS OK ▶</div>
+                                    </div>`
+                                }
+                            </div>
+
+                            <div class="program-grid">
+                                <div class="program-item">📺 NOW PLAYING</div>
+                                <div class="program-item">⏰ UP NEXT</div>
+                                <div class="program-item">⭐ FAVORITES</div>
+                            </div>
+
+                            <div class="marquee-container">
+                                <div class="marquee-text">
+                                    ✦ ULKA TV • PREMIUM LIVE TV • USE ARROWS TO NAVIGATE • PRESS OK TO PLAY • ENJOY THE SHOW ✦
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            catRef = document.getElementById('categories-scroll');
+            langRef = document.getElementById('languages-scroll');
+            chanRef = document.getElementById('channels-scroll');
+        }
+
+        async function init() {
+            appEl = document.getElementById('app');
+            statusEl = document.getElementById('status');
+
+            updateStatus('Initializing...');
+
+            // Set token permanently
+            localStorage.setItem('ulka_token', PERMANENT_TOKEN);
+            console.log('✅ Permanent token set successfully');
+
+            renderApp();
+            
+            allChannels = await fetchChannels();
+            
+            if (allChannels.length > 0) {
+                updateFilteredList();
+                scrollToFocused();
+                updateStatus('Ready - Press ENTER on a channel to play');
+            } else {
+                updateStatus('No channels loaded - Check token', true);
+            }
+
+            window.addEventListener('keydown', handleKeyDown);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
